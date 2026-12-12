@@ -35,7 +35,7 @@
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r tool\requirements.txt
 
-# 2. 零參數：掃描本機預設下載目錄，輸出到 downloads\decrypted
+# 2. 零參數：掃描本機預設下載目錄，輸出到專案 decrypted/
 .venv\Scripts\python.exe tool\cldlenc.py
 
 # 或指定檔案/目錄

@@ -36,7 +36,7 @@
 
 - 下載目錄：`%LOCALAPPDATA%\DongmanGongheguo\cache\contentlabs\downloads\episodes`
 - 狀態目錄：`%LOCALAPPDATA%\DongmanGongheguo\state`
-- 零參數執行時，自動掃描預設 `episodes` 目錄，輸出到 `downloads\decrypted`
+- 零參數執行時，自動掃描預設 `episodes` 目錄，輸出到專案根目錄的 `decrypted\`
 
 ## 用法
 

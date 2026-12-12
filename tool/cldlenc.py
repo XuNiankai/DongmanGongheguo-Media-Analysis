@@ -119,6 +119,24 @@ def default_episodes_dir(app_root: str | None = None) -> str | None:
     return p if os.path.isdir(p) else None
 
 
+def project_root() -> str:
+    """專案根目錄：往上找同時含 tool/ 與 README.md 的目錄。"""
+    base = os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__)
+    d = os.path.dirname(base)
+    while True:
+        if os.path.isdir(os.path.join(d, "tool")) and os.path.isfile(os.path.join(d, "README.md")):
+            return d
+        parent = os.path.dirname(d)
+        if parent == d:
+            break
+        d = parent
+    return os.getcwd()
+
+
+def default_output_dir() -> str:
+    return os.path.join(project_root(), "decrypted")
+
+
 def vault_dir(state_dir: str) -> str:
     cand = os.path.join(state_dir, "secure-session-fallback")
     return cand if os.path.isdir(cand) else state_dir
@@ -634,9 +652,8 @@ def cmd_decrypt(files, args, candidates):
         sys.stderr.write("錯誤: 本機沒有可用的主金鑰來源。\n"
                          "請確認這些檔案是在這臺電腦上下載的，並確保 app 狀態目錄可讀。\n")
         return 2
-    out_dir = args.out_dir
-    if out_dir:
-        os.makedirs(out_dir, exist_ok=True)
+    out_dir = args.out_dir or default_output_dir()
+    os.makedirs(out_dir, exist_ok=True)
     rc = 0
     for path in files:
         try:
@@ -653,7 +670,7 @@ def cmd_decrypt(files, args, candidates):
                     ctx = find_hls(path, args)
                     if ctx:
                         stem = os.path.splitext(os.path.basename(path))[0]
-                        base = os.path.join(out_dir or os.path.dirname(os.path.abspath(path)), stem)
+                        base = os.path.join(out_dir, stem)
                         dst, nbytes, nseg = process_hls(path, f, hdr, fk, cand.key, ctx, base, args)
                         if args.verify_only:
                             print(f"OK  {path}  HLS 驗證透過: {nseg} 分段, {nbytes:,} bytes (key={cand.label})")
@@ -675,7 +692,7 @@ def cmd_decrypt(files, args, candidates):
                 first = AESGCM(fk).decrypt(nonce, ct + tag, aad)
                 stem = os.path.splitext(os.path.basename(path))[0]
                 ext = detect_ext(first, stem)
-                dst = os.path.join(out_dir or os.path.dirname(os.path.abspath(path)), stem + ext)
+                dst = os.path.join(out_dir, stem + ext)
                 if os.path.exists(dst) and not args.overwrite:
                     print(f"略過已存在: {dst} (用 --overwrite 覆寫)")
                     continue
@@ -804,6 +821,9 @@ def main():
     ap = build_parser()
     args = ap.parse_args()
 
+    if not args.out_dir:
+        args.out_dir = default_output_dir()
+
     # 零參數模式: 預設掃描 app 的下載目錄
     if not args.paths:
         episodes = default_episodes_dir(args.app_root)
@@ -813,10 +833,9 @@ def main():
                 "預設路徑: %LOCALAPPDATA%\\DongmanGongheguo\\cache\\contentlabs\\downloads\\episodes\n")
             return 2
         args.paths = [episodes]
-        if not args.out_dir:
-            args.out_dir = os.path.join(os.path.dirname(episodes), "decrypted")
         if not args.quiet:
             print(f"預設下載目錄: {episodes}")
+            print(f"輸出目錄: {args.out_dir}")
 
     files = collect_files(args.paths, args.recursive)
     if not files:

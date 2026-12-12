@@ -26,7 +26,7 @@
 
 | 集數 | 協定 | 輸出 | 時長 |
 |---|---|---|---|
-| 01–03、06–09 | direct | MP4 | ≈23:40 |
+| 01–03、06–12 | direct | MP4 | ≈23:40 |
 | 04 / 05 | hls（284 分段） | MPEG-TS | ≈23:40 |
 
 已解密到 `decrypted\`。下載中繼資料見 `state\contentlabs\downloads.msgpack`，
@@ -142,7 +142,7 @@ info = `contentlabs-offline-media-master-v3`，L = 32）。
 ```powershell
 # 零參數：自動掃描預設下載目錄
 # %LOCALAPPDATA%\DongmanGongheguo\cache\contentlabs\downloads\episodes
-# 輸出到 downloads\decrypted
+# 輸出到專案 decrypted\
 tool\dist\cldlenc.exe
 
 # 指定檔案 / 目錄
