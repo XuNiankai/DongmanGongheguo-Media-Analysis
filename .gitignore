@@ -1,0 +1,44 @@
+# ===== 本機資料 / 解密產物 =====
+samples/*
+!samples/README.md
+decrypted/
+*.media
+*.mp4
+*.ts
+*.m3u8
+*.key
+
+# ===== 二進位檔 / 建置產物 =====
+tool/dist/
+_build/
+*.exe
+*.dll
+*.i64
+*.id0
+*.id1
+*.id2
+*.nam
+*.til
+
+# ===== Python =====
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ===== 分析暫存檔案 =====
+_analysis/
+*.log
+*.tmp
+*.part
+*.dmp
+heap_strings.txt
+keyring_candidates.txt
+
+# ===== 系統 / 編輯器 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
